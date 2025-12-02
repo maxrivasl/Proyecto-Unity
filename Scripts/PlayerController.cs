@@ -6,6 +6,8 @@ public class PlayerController : MonoBehaviour
 {
     public float playerJumpForce = 20f;
     public float playerSpeed = 5f;
+    public GameObject bulletPrefab;
+    public float bulletSpeed = 10f;
     public Sprite[] mySprites;
     private int index = 0;
 
@@ -27,12 +29,35 @@ public class PlayerController : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Space))
         {
-            myrigidbody2D.linearVelocity = new Vector2(myrigidbody2D.linearVelocity.x,playerJumpForce);
+            myrigidbody2D.linearVelocity = new Vector2(myrigidbody2D.linearVelocity.x, playerJumpForce);
         }
         myrigidbody2D.linearVelocity = new Vector2(playerSpeed, myrigidbody2D.linearVelocity.y);
         if (Input.GetKeyDown(KeyCode.E))
         {
-            /*Instantiate(Bullet, transform.position, Quaternion.identity);*/
+            GameObject prefabToInstantiate = bulletPrefab;
+            if (prefabToInstantiate == null)
+            {
+                GameObject found = GameObject.Find("Bullet");
+                if (found != null) prefabToInstantiate = found;
+            }
+
+            if (prefabToInstantiate != null)
+            {
+                GameObject b = Instantiate(prefabToInstantiate, transform.position, Quaternion.identity);
+                Rigidbody2D rb = b.GetComponent<Rigidbody2D>();
+                if (rb != null)
+                {
+                    rb.linearVelocity = new Vector2(bulletSpeed, 0f);
+                }
+                else
+                {
+                    Debug.LogWarning("PlayerController: la bala instanciada no tiene Rigidbody2D.");
+                }
+            }
+            else
+            {
+                Debug.LogWarning("PlayerController: 'bulletPrefab' no está asignado y no se encontró 'Bullet' en la escena.");
+            }
         }
     }
 
