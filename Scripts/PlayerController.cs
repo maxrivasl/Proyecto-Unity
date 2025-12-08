@@ -1,16 +1,16 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour
 {
     public float playerJumpForce = 20f;
     public float playerSpeed = 5f;
     public GameObject bulletPrefab;
-    public float bulletSpeed = 10f;
     public Sprite[] mySprites;
     private int index = 0;
-
+    private GameManager myGameManager;
     private Rigidbody2D myrigidbody2D;
     private SpriteRenderer mySpriteRenderer;
 
@@ -20,8 +20,7 @@ public class PlayerController : MonoBehaviour
         myrigidbody2D = GetComponent<Rigidbody2D>();
         mySpriteRenderer = GetComponent<SpriteRenderer>();
         StartCoroutine(WalkCoRutine());
-        //myGameManager = FindObjectOfType<GameManager>();
-    
+        myGameManager = FindObjectOfType<GameManager>();
     }
 
     // Update is called once per frame
@@ -43,16 +42,7 @@ public class PlayerController : MonoBehaviour
 
             if (prefabToInstantiate != null)
             {
-                GameObject b = Instantiate(prefabToInstantiate, transform.position, Quaternion.identity);
-                Rigidbody2D rb = b.GetComponent<Rigidbody2D>();
-                if (rb != null)
-                {
-                    rb.linearVelocity = new Vector2(bulletSpeed, 0f);
-                }
-                else
-                {
-                    Debug.LogWarning("PlayerController: la bala instanciada no tiene Rigidbody2D.");
-                }
+                Instantiate(prefabToInstantiate, transform.position, Quaternion.identity);
             }
             else
             {
@@ -71,5 +61,30 @@ public class PlayerController : MonoBehaviour
             index = 0;
         }
         StartCoroutine(WalkCoRutine());
+    }
+
+    void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.CompareTag("ItemGood"))
+        {
+            Destroy(collision.gameObject);
+            myGameManager.AddScore();
+        }
+        else if (collision.CompareTag("ItemBad"))
+        {
+            Destroy(collision.gameObject);
+            PlayerDeath();
+        }
+        else if (collision.CompareTag("DeathZone"))
+        {
+            Destroy(collision.gameObject);
+            PlayerDeath();
+        }
+    }
+
+    void PlayerDeath()
+    {
+        // Reload the currently active scene so this works independently of the scene name
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }
